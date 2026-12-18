@@ -130,7 +130,7 @@ mark{background:rgba(63,209,168,.18);color:var(--tx);border-radius:4px;padding:0
       <div class="kpi"><span class="l">حملات هذا الشهر</span><b>12</b><span class="d">بيانات تجريبية</span></div>
       <div class="kpi"><span class="l">مخرجات منشورة</span><b>148</b><span class="d">بيانات تجريبية</span></div>
       <div class="kpi"><span class="l">معتمدة من أول مراجعة</span><b>—</b><span class="d">تُقاس في التجربة</span></div>
-      <div class="kpi"><span class="l">الرصيد المتبقي</span><b>286</b><span class="d">من 400 حزمة</span></div>
+      <div class="kpi"><span class="l">الرصيد المتبقي</span><b>286</b><span class="d">من 400 حزمة · بيانات تجريبية</span></div>
     </div>
     <div class="grid2">
       <div class="card bld">
@@ -162,13 +162,15 @@ mark{background:rgba(63,209,168,.18);color:var(--tx);border-radius:4px;padding:0
       <div class="card">
         <div class="row between"><h3 style="font-size:16px">١ · المصدر</h3><button class="btn dark sm" onclick="loadSample()">✦ مثال: دورة القدرات</button></div>
         <div class="srcs" style="margin-top:12px"><button class="src on">نص</button><label class="src">ملف .txt<input type="file" accept=".txt,.md" hidden onchange="readFile(this)"></label><span class="src" title="عن طريق إضافة كروم">رابط خبر (من الإضافة)</span></div>
-        <textarea id="src" placeholder="الصق نص الدرس أو الخبر هنا…"></textarea>
+        <textarea id="src" placeholder="الصق نص الدرس أو الخبر هنا… (40 حرفًا على الأقل)"></textarea>
         <p class="note" style="margin:8px 0 0">🔒 النص يُرسل إلى مزوّد النموذج لتوليد المحتوى، ولا نحفظه على خوادم نبضة. الاعتمادات تبقى في متصفحك فقط. راجع سياسة المزوّد قبل رفع محتوى سري.</p>
         <div id="schedBox" class="grid2" style="display:none"><div><label class="f">عدد الأسابيع</label><input type="number" id="weeks" value="5" min="1" max="12"></div><div><label class="f">تاريخ البداية</label><input type="date" id="startDate"></div></div>
       </div>
       <div class="card">
         <h3 style="font-size:16px">٢ · الجمهور واللهجة</h3>
         <label class="f">الجمهور</label><input type="text" id="audience" value="" placeholder="مثال: طلاب القدرات · أولياء الأمور · متابعو الحساب">
+        <label class="f">معلومات لازم تظهر في كل صيغة (اختياري · سطر لكل معلومة)</label><textarea id="mustKeep" style="min-height:64px;font-size:14px" placeholder="مثال: العرض من 4 إلى 8 مساءً&#10;الاستلام من الفرع فقط"></textarea>
+        <label class="f">اسم الجهة على التصاميم (اختياري)</label><input type="text" id="brandName" value="" placeholder="يظهر على الصور والفيديو بدل أي شعار">
         <label class="f">لهجة السوشيال</label><div class="chips" id="dialect"></div>
         <label class="f">النبرة</label><div class="chips" id="tone"></div>
         <label class="f">٣ · المنصات</label><div class="chips" id="platforms"></div>
@@ -216,7 +218,7 @@ mark{background:rgba(63,209,168,.18);color:var(--tx);border-radius:4px;padding:0
     <div class="vh"><div><h2>تقويم النشر</h2><p class="sub" id="calLead"></p></div></div>
     <div class="grid3" style="margin-bottom:16px"><div class="kpi"><span class="l">من المصدر إلى حملة كاملة</span><b id="kTime">—</b><span class="d">مقاسة في هذه الجلسة</span></div><div class="kpi"><span class="l">مخرجات جاهزة</span><b id="kItems">—</b></div><div class="kpi"><span class="l">معتمدة من الإنسان</span><b id="kAppr">—</b></div></div>
     <div class="card" style="overflow:auto"><div class="cal" id="cal"></div></div>
-    <div class="row between" style="margin-top:18px"><button class="btn ghost" onclick="show('home')">الرئيسية</button><button class="btn gold" onclick="toast('تمت الجدولة. النشر الفعلي تجريبي في هذه النسخة.')">جدولة النشر</button></div>
+    <div class="row between" style="margin-top:18px"><button class="btn ghost" onclick="show('home')">الرئيسية</button><button class="btn gold" id="schedBtn" onclick="schedule()">جدولة النشر</button></div>
     <p class="note" style="margin-top:10px">النشر الفعلي تجريبي في هذه النسخة. الصوت السعودي والمذيع الافتراضي في المنتج النهائي عبر ElevenLabs وHeyGen.</p>
   </section>
 </div>
@@ -231,7 +233,8 @@ function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt
 const CRUMB={home:'الرئيسية',new:'حملة جديدة',swarm:'السرب يعمل',studio:'استوديو المحتوى',cal:'تقويم النشر'};
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===v||(v==='swarm'&&n.dataset.v==='new')));$('crumb').innerHTML='نبضة / <b>'+CRUMB[v]+'</b>';scrollTo(0,0);if(v==='studio')openTab(S.cur||'video')}
 function chips(id,opts,multi,key){const el=$(id);el.innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o;const on=()=>multi?S[key].includes(o):S[key]===o;if(on())b.classList.add('on');b.onclick=()=>{if(multi)S[key]=on()?S[key].filter(x=>x!==o):[...S[key],o];else S[key]=o;chips(id,opts,multi,key)};el.appendChild(b)})}
-chips('dialect',['سعودية بيضاء','نجدية','حجازية','فصحى مبسّطة'],false,'dialect');
+try{if(localStorage.getItem('nabda-lang')==='en')document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.dir='ltr';b.style.cssText='padding:8px 14px;text-align:center;font-size:13px;background:rgba(212,176,106,.14);color:#F3D9A8';b.textContent='The live studio is in Arabic for now. An English interface is planned.';document.body.prepend(b)})}catch(e){}
+chips('dialect',['سعودية بيضاء','نجدية','فصحى مبسّطة'],false,'dialect'); // Hijazi hidden until its output is reliable (reviewer, Dec 18)
 chips('tone',['قريبة ومحفّزة','مهنية','مرحة'],false,'tone');
 chips('platforms',['X','إنستغرام','تيك توك','لينكدإن','سناب شات','يوتيوب شورتس'],true,'platforms');
 $('startDate').value=new Date(Date.now()+864e5).toISOString().slice(0,10);
@@ -284,14 +287,14 @@ const DIALECT_GUIDE={
  'حجازية':'اكتب باللهجة الحجازية كما يكتبها الناس على السوشيال، وليس بالفصحى. مفردات مثل: إيش، كدا، دحين، مرة، أبغى، حق، يا جماعة. تجنّب تراكيب الفصحى الرسمية.',
  'فصحى مبسّطة':'اكتب بفصحى سهلة قصيرة الجمل قريبة من لغة الناس.'};
 function dialectRule(){const g=DIALECT_GUIDE[S.dialect]||'';return S.dialect==='فصحى مبسّطة'?g:g+' المستوى الافتراضي: لهجة أخف وأقرب للكلام اليومي. الاستثناءان الوحيدان: منشور لينكدإن بالفصحى، والأرقام والأسماء والمصطلحات تبقى كما في المصدر حرفيًا.'}
-function ctx(text){const f=S.facts.length?'\nالحقائق المعتمدة من المصدر (لا تستخدم غيرها):\n'+S.facts.map((x,i)=>`${i+1}. ${x.fact}`).join('\n'):'';
+function ctx(text){const f=(S.facts.length?'\nالحقائق المعتمدة من المصدر (لا تستخدم غيرها). المعلَّمة بـ(أساسية) لا تُحذف من أي مخرج عدا الكويز:\n'+S.facts.map((x,i)=>`${i+1}. ${x.fact}${x.key?' (أساسية)':''}`).join('\n'):'')+((S.must||[]).length?'\nمعلومات إلزامية حددها المحرر، تظهر في كل مخرج عدا الكويز بنصها أو بمعناها الدقيق، ولا تُحذف ولا تُغيَّر:\n'+S.must.map(x=>'- '+x).join('\n'):'');
  return `أنت كاتب محتوى سعودي محترف في فريق "نبضة". الجمهور: ${$('audience').value.trim()||'الجمهور السعودي العام على المنصات'}. لا تفترض جمهورًا أو موضوعًا غير المذكور في المصدر. لهجة السوشيال: ${S.dialect}، والنبرة: ${S.tone}. المنصات: ${S.platforms.join('، ')}.
 اللهجة: ${dialectRule()}
-قواعد: لا تضف أي معلومة غير موجودة في المصدر. إذا ذكر نص المصدر نفسه اسم جهة أو وسيلة إعلامية (وزارة، هيئة، صحيفة) فاكتب في آخر المنشور (المصدر: اسم الجهة كما ورد). إذا لم يذكر المصدر جهة فلا تكتب سطر المصدر إطلاقًا، ولا تنسبه لنبضة. لا مبالغة ولا وعود. اللهجة طبيعية غير متكلّفة. الأعمار والأعداد والتواريخ والأوقات والأسعار تُنقل كما وردت في المصدر بالضبط، ولا تُغيَّر ولا تُحوَّل ولا يُذكر الرقم بصيغتين مختلفتين (مثال: «من 9 إلى 12 سنة» تبقى كما هي، و«20 مشاركًا» لا تصبح «مشاركين فقط»). لا تضف كلمات زمنية نسبية مثل «القادم» أو «اليوم» أو «غدًا» ما لم تكن في المصدر. إذا نصّ المصدر على أنه مثال أو تجريبي أو غير حقيقي فأبقِ هذا التنبيه ظاهرًا في كل مخرج بجملة قصيرة (مثال: «هذا مثال تجريبي وليس فعالية حقيقية»). اكتب بالحروف العربية القياسية فقط (ك ي ه ة) ولا تستخدم الحروف الفارسية أو الأردية (ک ی ھ ۃ). أخرج المطلوب فقط بدون مقدمة.${f}
+قواعد: لا تضف أي معلومة غير موجودة في المصدر. إذا ذكر نص المصدر نفسه اسم جهة أو وسيلة إعلامية (وزارة، هيئة، صحيفة) فاكتب في آخر المنشور (المصدر: اسم الجهة كما ورد). إذا لم يذكر المصدر جهة فلا تكتب سطر المصدر إطلاقًا، ولا تنسبه لنبضة. لا مبالغة ولا وعود. اللهجة طبيعية غير متكلّفة. الأعمار والأعداد والتواريخ والأوقات والأسعار تُنقل كما وردت في المصدر بالضبط، ولا تُغيَّر ولا تُحوَّل ولا يُذكر الرقم بصيغتين مختلفتين (مثال: «من 9 إلى 12 سنة» تبقى كما هي، و«20 مشاركًا» لا تصبح «مشاركين فقط»). لا تضف كلمات زمنية نسبية مثل «القادم» أو «اليوم» أو «غدًا» ما لم تكن في المصدر. ${isDemoText($('src').value)?'المصدر نفسه يقول إنه مثال غير حقيقي، فأبقِ جملة قصيرة تقول ذلك في كل مخرج. ':''}حافظ على زمن الحدث كما في المصدر: ما لم يبدأ بعد لا يُكتب «انطلق» أو «بدأ»، وما انتهى لا يُكتب كأنه قادم. لا تكتب كلمات توصيفية مثل «عنوان:» أو «وصف:» أو «خطّاف:» داخل النص. اكتب بالحروف العربية القياسية فقط (ك ي ه ة) ولا تستخدم الحروف الفارسية أو الأردية (ک ی ھ ۃ). أخرج المطلوب فقط بدون مقدمة.${f}
 
 المصدر:
 """${text}"""`}
-const POST_SPEC={'X':'[X] منشور لا يتجاوز 240 حرفًا مع وسمين.','إنستغرام':'[إنستغرام] كابشن قصير مع إيموجي واحد.','لينكدإن':'[لينكدإن] منشور مهني قصير بالفصحى.','سناب شات':'[سناب شات] نص قصير جدًا لقصة سناب.','تيك توك':'[تيك توك] كابشن قصير مع وسمين.','يوتيوب شورتس':'[يوتيوب شورتس] عنوان جذاب ووصف من سطرين.'};
+const POST_SPEC={'X':'[X] منشور لا يتجاوز 240 حرفًا مع وسمين.','إنستغرام':'[إنستغرام] كابشن قصير مع إيموجي واحد.','لينكدإن':'[لينكدإن] منشور مهني قصير بالفصحى.','سناب شات':'[سناب شات] نص قصير جدًا لقصة سناب.','تيك توك':'[تيك توك] كابشن قصير مع وسمين.','يوتيوب شورتس':'[يوتيوب شورتس] سطر أول هو عنوان الفيديو، ثم وصف من سطرين، بدون كتابة كلمة «عنوان» أو «وصف».'};
 function postsAsk(){const ps=S.platforms.filter(p=>POST_SPEC[p]);return 'اكتب جزءًا لكل منصة بهذه العناوين بالضبط وبهذا الترتيب: '+(ps.length?ps:['X']).map(p=>POST_SPEC[p]).join(' ')}
 function card(a){return `<div class="agent" id="ag-${a.id}"><header><h4><span class="dot">${a.icon}</span>${a.name}</h4><span class="st" id="st-${a.id}">في الانتظار</span></header><div class="out" id="out-${a.id}"></div></div>`}
 function setSt(id,cls,txt){$('st-'+id).className='st '+cls;$('st-'+id).textContent=txt;$('ag-'+id).className='agent '+cls}
@@ -299,20 +302,21 @@ const PIPE=['المصدر','استخراج الحقائق','5 وكلاء بال�
 function pipe(n){$('pipe').innerHTML=PIPE.map((p,i)=>`<span class="${i<n?'ok':i===n?'on':''}">${i<n?'✓ ':''}${p}</span>`).join('<i>←</i>')}
 let ti=null;function startTimer(){S.t0=performance.now();clearInterval(ti);ti=setInterval(()=>$('timer').textContent=((performance.now()-S.t0)/1000).toFixed(1),100)}
 function stopTimer(){clearInterval(ti);S.elapsed=(performance.now()-S.t0)/1000;$('timer').textContent=S.elapsed.toFixed(1)}
-function renderFacts(el,mini){$(el).innerHTML=S.facts.length?S.facts.map((f,i)=>`<button class="fact ${S.fOn===i?'on':''}" onclick="focusFact(${i})"><span class="n">${i+1}</span><span>${esc(f.fact)}</span></button>`).join(''):'<span class="note">لا توجد حقائق بعد</span>'}
+function renderFacts(el,mini){$(el).innerHTML=S.facts.length?S.facts.map((f,i)=>`<button class="fact ${S.fOn===i?'on':''}" onclick="focusFact(${i})"><span class="n">${i+1}</span><span>${f.key?'🔒 ':''}${esc(f.fact)}</span></button>`).join(''):'<span class="note">لا توجد حقائق بعد</span>'}
 function focusFact(i){S.fOn=S.fOn===i?-1:i;renderFacts('factsList');renderFacts('factsMini');renderSrc();const m=document.querySelector('#srcView mark.on');if(m){const sv=$('srcView');sv.scrollTo({top:m.offsetTop-sv.offsetTop-40,behavior:'smooth'})}}
 function renderSrc(){const t=$('src').value;const spans=[];S.facts.forEach((f,i)=>{const q=(f.quote||'').trim();if(!q)return;const k=t.indexOf(q);if(k>=0)spans.push({a:k,b:k+q.length,i})});spans.sort((x,y)=>x.a-y.a);let h='',p=0;for(const s of spans){if(s.a<p)continue;h+=esc(t.slice(p,s.a))+`<mark class="${S.fOn===s.i?'on':''}">${esc(t.slice(s.a,s.b))}</mark>`;p=s.b}h+=esc(t.slice(p));$('srcView').innerHTML=h}
 
 async function runSwarm(){
- const text0=$('src').value.trim();if(text0.length<40){toast('أضف مصدرًا أطول قليلًا');return}if(!S.platforms.length){toast('اختر منصة واحدة على الأقل');return}
+ const text0=$('src').value.trim();if(text0.length<40){toast('المصدر قصير: يلزم 40 حرفًا على الأقل');return}if(!S.platforms.length){toast('اختر منصة واحدة على الأقل');return}
  if(!hasAI()&&text0.replace(/\s+/g,'')!==SAMPLE.replace(/\s+/g,'')){toast('وضع العرض يعمل على مثال دورة القدرات فقط. لتجربة نص جديد افتح النسخة المتصلة.');return}
  AGENTS[1].ask=postsAsk();
- show('swarm');$('agents').innerHTML=AGENTS.map(card).join('');$('checker').style.display='none';$('toStudio').disabled=true;$('planBox').innerHTML='';$('factsList').innerHTML='<span class="note">يستخرج الحقائق…</span>';
+ show('swarm');$('agents').innerHTML=AGENTS.map(card).join('');$('checker').style.display='none';$('toStudio').disabled=true;$('planBox').innerHTML='';$('factsList').innerHTML='<span class="note">يستخرج الحقائق…</span>';$('okSummary').textContent='';$('retryFailed').style.display='none';
+ S.must=($('mustKeep')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);S.brand=($('brandName')?.value||'').trim();S.chkd={};S.checking={};S.scheduled=false;
  S.res={};S.approved={};S.log=[];S.plan=null;S.facts=[];S.fOn=-1;S.generic='';S.ready=false;startTimer();pipe(1);let text=text0;
  S.demo=!hasAI();$('demoNote').style.display=S.demo?'block':'none';if(S.demo)return runDemo();
  const jobs=[];
  if(S.mode==='scheduled')jobs.push(ai.json(`قسّم المنهج إلى ${$('weeks').value} أجزاء أسبوعية. أعد JSON فقط: {"parts":[{"week":1,"title":"عنوان قصير","text":"نص الجزء كما ورد"}]}. لا تخترع محتوى.\n\n${text}`,{modelTier:'quick'}).then(r=>S.plan=r).catch(()=>{}));
- jobs.push(ai.json(`استخرج من المصدر التالي من 4 إلى 6 حقائق أساسية يمكن بناء محتوى عليها. إذا نصّ المصدر على أنه مثال أو تجريبي أو غير حقيقي فاجعل إحدى الحقائق تنص على ذلك. لكل حقيقة: صياغة قصيرة، واقتباس حرفي مطابق تمامًا لجزء من المصدر. أعد JSON فقط: {"facts":[{"fact":"...","quote":"نص منسوخ حرفيًا من المصدر"}]}.\n\nالمصدر:\n"""${text}"""`,{modelTier:'default'}).then(r=>S.facts=(r?.facts||[]).slice(0,6)).catch(()=>{}));
+ jobs.push(ai.json(`استخرج من المصدر التالي من 4 إلى 8 حقائق يُبنى عليها المحتوى. لا تُسقط أي سعر أو تاريخ أو مدة أو وقت أو ساعات أو آخر موعد أو مكان أو طريقة طلب أو تسجيل أو شرط أو استثناء (مثل: لا يشمل، لا يُجمع، فقط) موجود في المصدر. ${isDemoText(text)?'المصدر يقول إنه مثال غير حقيقي، فاجعل إحدى الحقائق تنص على ذلك. ':''}لكل حقيقة: صياغة قصيرة، واقتباس حرفي مطابق تمامًا لجزء من المصدر، و"key": true إذا كانت سعرًا أو تاريخًا أو وقتًا أو موعدًا نهائيًا أو شرطًا أو استثناءً. أعد JSON فقط: {"facts":[{"fact":"...","quote":"نص منسوخ حرفيًا من المصدر","key":true}]}.\n\nالمصدر:\n"""${text}"""`,{modelTier:'default'}).then(r=>S.facts=(r?.facts||[]).slice(0,8)).catch(()=>{}));
  await Promise.all(jobs);
  const parts=S.plan?.parts||[];if(parts.length){$('planBox').innerHTML='<div class="note" style="margin-bottom:6px">خطة المنهج</div>'+parts.map((x,i)=>`<div class="fact" style="${i?'':'border-color:var(--gold)'}"><span class="n" style="background:${i?'var(--p2)':'var(--gold)'};color:${i?'var(--mu)':'var(--g)'}">${esc(String(Math.min(52,Math.max(1,parseInt(x.week,10)||i+1))))}</span><span>${esc(x.title)}${i?'':' · يعمل الآن'}</span></div>`).join('');text=parts[0].text||text}
  renderFacts('factsList');pipe(2);
@@ -320,7 +324,7 @@ async function runSwarm(){
  {const bad=AGENTS.filter(a=>!(S.res[a.id]||'').trim());if(bad.length){await sleep(2500);AGENTS[1].ask=postsAsk();await Promise.all(bad.map(a=>runAgent(a,text)))}}
  pipe(3);await runChecker(text);pipe(5);stopTimer();summary()}
 async function runAgent(a,text){setSt(a.id,'run','يكتب…');
- try{const r=await ai(ctx(text)+'\n\nالمهمة: '+a.ask,{modelTier:'default',onText:({text:t})=>$('out-'+a.id).textContent=t});S.res[a.id]=normAr(r.text.trim());$('out-'+a.id).textContent=S.res[a.id];setSt(a.id,'ok','جاهز ✓')}
+ try{const r=await ai(ctx(text)+'\n\nالمهمة: '+a.ask,{modelTier:'default',onText:({text:t})=>$('out-'+a.id).textContent=t});S.res[a.id]=cleanOut(normAr(r.text.trim()));$('out-'+a.id).textContent=S.res[a.id];setSt(a.id,'ok','جاهز ✓')}
  catch(e){if(isSampleSrc()){S.res[a.id]=DEMO[a.id];$('out-'+a.id).textContent=DEMO[a.id];setSt(a.id,'err','نسخة محفوظة')}else{S.res[a.id]='';$('out-'+a.id).textContent='تعذّر توليد هذه الصيغة الآن (ضغط على الخادم). أعد تشغيل الحملة بعد لحظات.';setSt(a.id,'err','تعذّر')}}}
 function normAr(t){return String(t).replace(/ک/g,'ك').replace(/[یي]/g,'ي').replace(/ھ/g,'ه').replace(/ۃ/g,'ة')}
 function digits(t){return String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
@@ -336,11 +340,41 @@ async function retryFailed(){const bad=AGENTS.filter(a=>!(S.res[a.id]||'').trim(
 function isSampleSrc(){return $('src').value.replace(/\s+/g,'')===SAMPLE.replace(/\s+/g,'')}
 async function runChecker(text){$('checker').style.display='block';$('checkOut').textContent='يراجع اللهجة والحقائق…';
  try{const all=AGENTS.filter(a=>S.res[a.id]).map(a=>`[${a.name}]\n${S.res[a.id]}`).join('\n\n');
-  const r=await ai(`أنت مدقّق لغوي سعودي ومدقّق حقائق. لكل مخرج اكتب سطرًا: اسمه ثم ✓ إن كانت اللهجة طبيعية وكل معلومة موجودة في المصدر، أو ⚠ مع الملاحظة. افحص بالتحديد: (1) تطابق كل رقم وعمر وتاريخ ووقت مع المصدر حرفيًا، (2) عدم وجود تناقض في الأعداد داخل المخرج، (3) عدم إضافة كلمات زمنية ليست في المصدر، (4) بقاء تنبيه «مثال/تجريبي» إن وُجد في المصدر، (5) أخطاء الإملاء والحروف غير العربية، (6) اللهجة: إذا كُتب المخرج بالفصحى والمطلوب ${S.dialect} فاكتب ⚠ «فصحى بدل اللهجة» (عدا منشور لينكدإن)، (7) في الكويز: الخيارات الخاطئة خاطئة عمدًا فلا تعدّها أخطاء ولا أرقامًا غريبة، افحص السؤال والإجابة الصحيحة فقط، ونبّه بـ⚠ إذا تكرر خيار أو وُجد أكثر من إجابة صحيحة. ابدأ كل سطر باسم الوكيل كما هو بين القوسين. ثم سطر "الخلاصة".\nالمصدر:\n"""${text}"""\n\nالمخرجات:\n${all}`,{modelTier:'default',onText:({text:t})=>$('checkOut').textContent=t});$('checkOut').textContent=r.text+numCheck(text);setWarn(r.text,true)}
+  const r=await ai(chkPrompt(text,all),{modelTier:'default',onText:({text:t})=>$('checkOut').textContent=t});$('checkOut').textContent=r.text+numCheck(text);setWarn(r.text,true)}
  catch(e){const nc=numCheck(text);$('checkOut').textContent=(isSampleSrc()?DEMO.check:'تعذّر تشغيل المدقّق الآن. راجع المخرجات يدويًا أو أعد التشغيل.')+nc;setWarn(isSampleSrc()?DEMO.check:'',isSampleSrc())}}
 /* checker warnings per format, shown on the approval screen before approving */
-function setWarn(chk,ran){S.warn={};S.ack={};S.checkRan=!!ran;const L=String(chk||'').split('\n');AGENTS.forEach(a=>{const short=a.name.replace('وكيل ','');const notes=L.filter(l=>/⚠/.test(l)&&(l.includes(a.name)||l.includes(short))).map(l=>l.replace(/^[\s\[]*/,'').trim());if(S.numWarn&&S.numWarn[a.id])notes.push(S.numWarn[a.id]);if(a.id==='quiz')quizIssues(S.res.quiz).forEach(x=>notes.push(x));if(notes.length)S.warn[a.id]=[...new Set(notes)]})}
+function setWarn(chk,ran){S.warn={};S.ack={};S.chkd={};S.checkRan=!!ran;const src=$('src').value;const m=modelNotes(chk,AGENTS.map(a=>a.id));AGENTS.forEach(a=>{const notes=[...(m[a.id]||[]),...detNotes(a.id,src)];if(notes.length)S.warn[a.id]=[...new Set(notes)];S.chkd[a.id]=S.res[a.id]})}
+/* reviewer notes Dec 18 (round 2): checker on three levels, re-run after every edit, no false "not in source" */
+function isDemoText(t){return /(?:مثال|خبر|إعلان|محتوى|بيانات|نص)\s+(?:تجريبي|افتراضي|وهمي)|غير\s+حقيقي|ليس[ةت]?\s+(?:فعالية\s+|خبرًا\s+|خبرا\s+)?حقيقي/.test(String(t||''))}
+function normTxt(t){return digits(String(t||'')).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
+function cleanOut(t){let o=String(t||'').replace(/^[ \t]*(?:عنوان جذاب|العنوان|عنوان|الوصف|وصف|الخطّاف|الخطاف|خطّاف|خطاف)[ \t]*[:：][ \t]*/gm,'');if(!isDemoText($('src').value))o=o.replace(/[^.\n!؟]*(?:هذا مثال تجريبي|ليس[ت]? فعالية حقيقية|وليس فعالية حقيقية)[^.\n!؟]*[.!؟]?/g,'').replace(/\n{3,}/g,'\n\n');return o.trim()}
+function isRefusal(t,base){const x=String(t||'').trim();if(!x)return true;if(/^(?:عذرًا|عذراً|عذرا|آسف|أعتذر|لا يمكنني|لا أستطيع|I can(?:no|')t|Sorry)/i.test(x))return true;if(/لا يمكنني (?:تنفيذ|كتابة|تغيير)|لا أستطيع (?:تنفيذ|كتابة|تغيير)|مبرمج على|حسب توجيهات/.test(x))return true;return base&&x.length<String(base).length*.3}
+function keyFacts(){return [...(S.must||[]).map(x=>({fact:x,q:x,must:true})),...(S.facts||[]).filter(f=>f.key).map(f=>({fact:f.fact,q:f.quote||f.fact}))]}
+function chkPrompt(text,all){const kf=keyFacts();return `أنت مدقّق حقائق ولهجة سعودي. افحص كل مخرج مقابل المصدر على ثلاثة مستويات:
+(أ) إضافة: معلومة واقعية جديدة ليست في المصدر (رقم، سعر، تاريخ، مكان، ميزة، أو ادعاء مثل «مجاني» أو «يشمل كل المملكة»). قبل أن تقول إن شيئًا غير موجود ابحث عنه في المصدر حرفيًا وبمعناه، فإن وُجد فلا تنبّه.
+(ب) تغيير: معلومة موجودة تغيّر معناها: رقم أو تاريخ أو وقت مختلف، أو زمن مختلف (مثل «انطلق» أو «بدأ» لشيء لم يبدأ بعد)، أو شرط صار أوسع أو أضيق.
+(ج) حذف: سعر أو تاريخ أو وقت أو آخر موعد أو شرط أو استثناء من الحقائق الأساسية أدناه لم يظهر في المخرج (الكويز مستثنى من الحذف).
+لا تعدّ هذه إضافات: الدعوة لاتخاذ إجراء (احفظ، شارك، تابع، سجّل الآن)، والصياغة الإبداعية التي لا تحمل معلومة جديدة، والخيارات الخاطئة في الكويز (في الكويز افحص السؤال والإجابة الصحيحة فقط، ونبّه إذا تكرر خيار أو وُجدت أكثر من إجابة صحيحة).
+وافحص أيضًا: اللهجة (إذا كُتب المخرج بالفصحى والمطلوب ${S.dialect} فاكتب «فصحى بدل اللهجة»، عدا منشور لينكدإن)، والإملاء والحروف غير العربية، والكلمات الدخيلة مثل «عنوان:» أو «وصف:»${isDemoText(text)?'، وبقاء تنبيه أن المصدر مثال غير حقيقي':''}.
+اكتب لكل مخرج سطرًا يبدأ باسم الوكيل كما هو بين القوسين ثم ✓، أو ⚠ ثم النوع بين قوسين مربعين [إضافة] أو [تغيير] أو [حذف] أو [لهجة] أو [إملاء] ثم العبارة المقصودة بين «». ثم سطر "الخلاصة".
+${kf.length?'الحقائق الأساسية:\n'+kf.map(k=>'- '+k.fact).join('\n')+'\n':''}المصدر:
+"""${text}"""
+
+المخرجات:
+${all}`}
+function falseAdd(l,src){if(/حذف|حُذف/.test(l))return false;if(!/\[إضافة\]|(?:ليس[ت]?|غير)\s+(?:موجود[ة]?|مذكور[ة]?|وارد[ة]?)\s+في\s+المصدر|لم\s+[يت]رد\s+في\s+المصدر/.test(l))return false;const q=[...l.matchAll(/«([^»]{3,})»/g)].map(m=>m[1]);if(!q.length)return false;const ns=normTxt(src);return q.every(x=>ns.includes(normTxt(x)))}
+function modelNotes(chk,ids){const L=String(chk||'').split('\n'),src=$('src').value,out={};AGENTS.filter(a=>ids.includes(a.id)).forEach(a=>{const short=a.name.replace('وكيل ','');const n=L.filter(l=>/⚠/.test(l)&&(ids.length===1||l.includes(a.name)||l.includes(short))).map(l=>l.replace(/^[\s\[]*/,'').trim()).filter(l=>!falseAdd(l,src));if(n.length)out[a.id]=n});return out}
+const CLAIMS=/مجان\S*|كل المملكة|جميع (?:المناطق|الفروع|المدن)|حصري\S*|مضمون\S*|لأول مرة|الأول من نوعه|بدون (?:شروط|رسوم)|توصيل/g;
+function numsOf(t){return (digits(t).match(/\d+/g)||[])}
+function detNotes(id,src){const t=S.res[id]||'';if(!t.trim())return[];const out=[];const known=new Set(numsOf(src));const odd=[...new Set(numsOf(id==='quiz'?quizCore(t):t).filter(n=>!known.has(n)))];if(odd.length)out.push('أرقام لم ترد في المصدر: '+odd.join('، '));
+ const ns=normTxt(src),nt=normTxt(t);[...new Set(t.match(CLAIMS)||[])].forEach(c=>{const k=normTxt(c);if(!ns.includes(k.split(' ').length>1?k:k.slice(0,4)))out.push('ادعاء لم يرد في المصدر: «'+c+'»')});
+ if(id!=='quiz'){const tn=new Set(numsOf(t));keyFacts().forEach(k=>{const ds=numsOf(k.q).filter(n=>+n<1900||+n>2100);if(ds.length){if(!ds.every(d=>tn.has(d)))out.push('قد تكون حُذفت معلومة أساسية: '+k.fact)}else if(k.must){const w=normTxt(k.fact).split(' ').filter(x=>x.length>3);if(w.length&&w.filter(x=>nt.includes(x)).length<Math.ceil(w.length/2))out.push('قد تكون حُذفت معلومة إلزامية: '+k.fact)}})}
+ if(id==='quiz')quizIssues(t).forEach(x=>out.push(x));return out}
+async function recheck(id){if(!id||id==='cmp')return[];const src=$('src').value;S.chkd=S.chkd||{};S.checking=S.checking||{};S.warn=S.warn||{};S.checking[id]=true;if(S.cur===id)renderWarn();let notes=[];
+ if(hasAI()&&!S.demo){try{const a=AGENTS.find(x=>x.id===id);const r=await ai(chkPrompt(S.runText||src,`[${a.name}]\n${S.res[id]}`),{modelTier:'default'});notes=modelNotes(r.text,[id])[id]||[]}catch(e){notes=['تعذّر إعادة الفحص بعد التعديل. راجع النص يدويًا قبل الاعتماد']}}
+ const all=[...new Set([...notes,...detNotes(id,src)])];if(all.length)S.warn[id]=all;else delete S.warn[id];if(S.ack)delete S.ack[id];S.chkd[id]=S.res[id];S.checking[id]=false;if(S.cur===id){$('apprBtn').textContent='✓ اعتماد';renderWarn()}return all}
 function renderWarn(){const el=$('warnBox');if(!el)return;const id=S.cur;const w=(S.warn||{})[id];if(S.approved[id]||!(S.res[id]||'').trim()){el.style.display='none';return}
+ if((S.checking||{})[id]){el.style.display='block';el.innerHTML='<b>يعيد المدقّق فحص الصيغة بعد التعديل…</b>';return}
  if(w&&w.length){el.style.display='block';el.innerHTML=`<b>⚠ المدقّق نبّه على هذه الصيغة. راجعها قبل الاعتماد:</b>${w.map(x=>`<div>• ${esc(x)}</div>`).join('')}${S.ack&&S.ack[id]?'<div style="margin-top:6px">اضغط «اعتمد رغم التنبيه» للتأكيد.</div>':''}`;return}
  if(S.checkRan===false){el.style.display='block';el.innerHTML='<b>⚠ المدقّق لم يعمل في هذه الحملة.</b><div>راجع الأرقام والأسماء يدويًا قبل الاعتماد.</div>';return}el.style.display='none'}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -370,11 +404,13 @@ function drawSlide(cv,sl,i,n){const W=1080,H=1350;cv.width=W;cv.height=H;const x
  if(first||last){const gr=x.createRadialGradient(W*.85,0,50,W*.85,0,900);gr.addColorStop(0,'rgba(63,209,168,.25)');gr.addColorStop(1,'rgba(63,209,168,0)');x.fillStyle=gr;x.fillRect(0,0,W,H)}
  const ink=first||last?C.sand:C.g;
  setFont(x,800,120,'h');x.fillStyle=first||last?'rgba(212,176,106,.25)':'rgba(15,107,85,.12)';x.textAlign='left';x.fillText(String(i+1).padStart(2,'0'),70,200);
- logo(x,W-230,70,.7,first||last?C.mint:C.g2);
- x.textAlign='right';setFont(x,800,first?150:128,'h');x.fillStyle=ink;let y=first?580:500;
- for(const l of wrap(x,sl.t,W-180)){x.fillText(l,W-90,y);y+=first?170:146}
+ if(S.brand){setFont(x,700,40,'b');x.fillStyle=first||last?C.mint:C.g2;x.textAlign='right';x.fillText(S.brand,W-90,120)}
+ x.textAlign='right';let ts=first?150:128,bs=60,y0=first?580:500;const maxY=H-190;
+ for(let k=0;k<14;k++){setFont(x,800,ts,'h');const tl=wrap(x,sl.t,W-180).length;setFont(x,500,bs,'b');const bl=wrap(x,sl.s,W-180).length;const end=y0+tl*ts*1.14+70+(bl-1)*bs*1.47;if(end<=maxY)break;if(y0>380)y0-=40;else{ts=Math.round(ts*.9);bs=Math.max(34,Math.round(bs*.93))}}
+ setFont(x,800,ts,'h');x.fillStyle=ink;let y=y0;
+ for(const l of wrap(x,sl.t,W-180)){x.fillText(l,W-90,y);y+=Math.round(ts*1.14)}
  x.fillStyle=C.gold;x.fillRect(W-90-180,y-30,180,10);y+=70;
- setFont(x,500,60,'b');x.fillStyle=first||last?'#C9DAD5':'#38504B';for(const l of wrap(x,sl.s,W-180)){x.fillText(l,W-90,y);y+=88}
+ setFont(x,500,bs,'b');x.fillStyle=first||last?'#C9DAD5':'#38504B';for(const l of wrap(x,sl.s,W-180)){x.fillText(l,W-90,y);y+=Math.round(bs*1.47)}
  setFont(x,600,34,'b');x.fillStyle=first||last?C.mint:C.g2;x.fillText(last?'احفظ ↓ وشارك':'اسحب ←',W-90,H-110);x.textAlign='left';
  sadu(x,W,H-40,40)}
 
@@ -386,7 +422,7 @@ function drawReel(t){const cv=R.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;
  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,i%2?'#0F3A3A':C.g);bg.addColorStop(1,'#071D1E');x.fillStyle=bg;x.fillRect(0,0,W,H);
  const gr=x.createRadialGradient(W*(.2+.6*((i%3)/2)),H*.3,10,W*.5,H*.3,W);gr.addColorStop(0,'rgba(63,209,168,.22)');gr.addColorStop(1,'rgba(63,209,168,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
  pulse(x,W,H*.2,Math.min(1,lt/.9),'rgba(63,209,168,.55)',6);
- logo(x,W-200,70,.55);setFont(x,600,30,'b');x.fillStyle=C.gold;x.textAlign='left';x.fillText('نبضة · حملة',60,118);
+ if(S.brand){setFont(x,700,34,'b');x.fillStyle=C.gold;x.textAlign='right';x.fillText(S.brand,W-70,118)}
  const ap=Math.min(1,lt/.45),ease=1-Math.pow(1-ap,3);x.globalAlpha=ap;x.textAlign='right';const isHook=i===0,isEnd=i===R.scenes.length-1;
  setFont(x,800,isHook?92:78,'h');x.fillStyle=isEnd?C.gold:C.sand;const L=wrap(x,R.scenes[i],W-140);let y=H*.5-(L.length-1)*50+(1-ease)*40;
  for(const l of L){x.fillText(l,W-70,y);y+=isHook?110:96}
@@ -395,7 +431,7 @@ function drawReel(t){const cv=R.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;
  x.fillStyle='rgba(255,255,255,.15)';x.fillRect(70,H-110,W-140,8);x.fillStyle=C.mint;x.fillRect(W-70-(W-140)*Math.min(1,t/R.total),H-110,(W-140)*Math.min(1,t/R.total),8);
  sadu(x,W,H-36,36)}
 function initReel(holder){R.scenes=lines(S.res.video).slice(0,9);if(!R.scenes.length)R.scenes=['لا يوجد سكريبت'];R.durs=R.scenes.map(sceneDur);R.total=R.durs.reduce((a,b)=>a+b,0);
- holder.innerHTML=`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="reel"><canvas id="reelCv" width="720" height="1280"></canvas></div><div class="row" style="justify-content:center"><button class="btn mint sm" id="playBtn" onclick="playReel(true)">▶ تشغيل بالصوت</button><button class="btn ghost sm" style="color:#F6F3EC;border-color:rgba(255,255,255,.3)" onclick="playReel(false)">▶ بدون صوت</button><button class="btn gold sm" id="recBtn" onclick="exportReel()">⬇ تصدير فيديو</button></div><div class="note" style="color:#8FB3AA" id="reelNote">ريل 9:16 · ${R.scenes.length} مشاهد · ${R.total.toFixed(0)} ثانية</div></div>`;
+ holder.innerHTML=`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="reel"><canvas id="reelCv" width="720" height="1280"></canvas></div><div class="row" style="justify-content:center"><button class="btn mint sm" id="playBtn" onclick="playReel(true)">▶ تشغيل بالصوت</button><button class="btn ghost sm" style="color:#F6F3EC;border-color:rgba(255,255,255,.3)" onclick="playReel(false)">▶ بدون صوت</button><button class="btn gold sm" id="recBtn" onclick="exportReel()" ${S.approved.video?'':'style="opacity:.55"'}>⬇ تصدير فيديو${S.approved.video?'':' (بعد الاعتماد)'}</button></div><div class="note" style="color:#8FB3AA" id="reelNote">ريل 9:16 · ${R.scenes.length} مشاهد · ${R.total.toFixed(0)} ثانية · نص متحرك، والتصدير بدون صوت في هذه النسخة</div></div>`;
  R.cv=$('reelCv');R.t=0;drawReel(0)}
 function loop(){if(!R.playing)return;R.t=(performance.now()-R.start)/1000;if(R.t>=R.total){R.t=R.total;R.playing=false;drawReel(R.total-.01);if(R.rec){R.rec.stop()}return}drawReel(R.t);R.raf=requestAnimationFrame(loop)}
 function playReel(withVoice){cancelAnimationFrame(R.raf);R.playing=true;R.start=performance.now();loop();if(withVoice)speakLines(R.scenes)}
@@ -403,9 +439,9 @@ async function serverSpeak(text){const r=await fetch('/api/tts',{method:'POST',h
 async function speakLines(arr){try{if(tts){await tts.speak(arr.map(t=>({text:t})),{rate:1.05});return}}catch(e){}
  if(typeof TTSAPI!=='undefined'&&TTSAPI){try{await serverSpeak(arr.join('. '));return}catch(e){toast('تعذّر الصوت من الخادم، نستخدم صوت المتصفح')}}
  if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(arr.join('. '));u.lang='ar-SA';const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u)}else toast('الصوت غير متاح في هذا المتصفح')}
-function exportReel(){if(!R.cv.captureStream||!window.MediaRecorder){toast('تصدير الفيديو غير مدعوم في هذا المتصفح');return}
+function exportReel(){if(!S.approved.video){toast('اعتمد سكريبت الفيديو أولًا، ثم صدّره');return}if(!R.cv.captureStream||!window.MediaRecorder){toast('تصدير الفيديو غير مدعوم في هذا المتصفح');return}
  const st=R.cv.captureStream(30);const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'video/webm';const rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:5e6});const ch=[];
- rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>{const b=new Blob(ch,{type:mime});saveFile('nabda-reel.'+(mime.includes('mp4')?'mp4':'webm'),b);R.rec=null;$('recBtn').disabled=false;$('reelNote').textContent='تم التصدير ✓ (الصوت يُضاف في المنتج النهائي)'};
+ rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>{const b=new Blob(ch,{type:mime});saveFile('nabda-reel.'+(mime.includes('mp4')?'mp4':'webm'),b);R.rec=null;$('recBtn').disabled=false;$('reelNote').textContent='تم التصدير ✓ بدون صوت'};
  R.rec=rec;rec.start();$('recBtn').disabled=true;$('reelNote').textContent='جارٍ التسجيل…';playReel(false)}
 
 
@@ -421,8 +457,8 @@ async function openTab(id){saveEd();try{window.__nbAudio&&window.__nbAudio.pause
 function renderStage(){const id=S.cur,st=$('stage'),t=S.res[id];
  if(id!=='cmp'&&!(t||'').trim()){st.innerHTML=`<div style="text-align:center;padding:28px"><p style="margin-bottom:12px">تعذّر توليد هذه الصيغة، ولا يمكن اعتمادها.</p><button class="btn gold sm" onclick="retryOne('${id}')">أعد المحاولة لهذه الصيغة</button></div>`;return}
  if(id==='video')return initReel(st);
- if(id==='slides'){const sl=parseSlides(t);st.innerHTML=`<div style="width:100%"><div class="slides" id="slGrid"></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold sm" onclick="dlAll()">⬇ تحميل الصور PNG</button></div></div>`;
-  sl.forEach((s,i)=>{const d=document.createElement('div');d.className='slideimg';const cv=document.createElement('canvas');d.appendChild(cv);drawSlide(cv,s,i,sl.length);const a=document.createElement('a');a.textContent='⬇ PNG';a.href='#';a.onclick=e=>{e.preventDefault();dl(cv,`nabda-slide-${i+1}.png`)};d.appendChild(a);$('slGrid').appendChild(d)});return}
+ if(id==='slides'){const sl=parseSlides(t);st.innerHTML=`<div style="width:100%"><div class="slides" id="slGrid"></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold sm" onclick="dlAll()" ${S.approved.slides?'':'style="opacity:.55"'}>⬇ تحميل الصور PNG${S.approved.slides?'':' (بعد الاعتماد)'}</button></div></div>`;
+  sl.forEach((s,i)=>{const d=document.createElement('div');d.className='slideimg';const cv=document.createElement('canvas');d.appendChild(cv);drawSlide(cv,s,i,sl.length);const a=document.createElement('a');a.textContent='⬇ PNG';a.href='#';a.onclick=e=>{e.preventDefault();if(!S.approved.slides){toast('اعتمد الشرائح أولًا، ثم حمّلها');return}dl(cv,`slide-${i+1}.png`)};d.appendChild(a);$('slGrid').appendChild(d)});return}
  if(id==='posts'){const p=parsePosts(t);st.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px;width:100%;align-items:center">
   ${p.x?`<div class="xcard"><div class="who"><div class="av">ج</div><div><b>حساب الجهة</b> <span style="color:#536471;font-size:13px">معاينة قبل النشر</span></div></div><div style="white-space:pre-wrap;font-size:16px">${esc(p.x)}</div><div style="color:#536471;font-size:12px;margin-top:8px">X · ${p.x.length} حرف</div></div>`:''}
   ${p.list.filter(x=>x.k!=='X').map(x=>`<div class="xcard"><b>${esc(x.k)}</b><div style="white-space:pre-wrap">${esc(x.t)}</div></div>`).join('')}</div>`;return}
@@ -433,32 +469,38 @@ function renderStage(){const id=S.cur,st=$('stage'),t=S.res[id];
 function ans(b){const c=b.dataset.c==='1';b.classList.add(c?'right':'wrong');if(!c){const r=[...b.parentNode.querySelectorAll('.qopt')].find(x=>x.dataset.c==='1');r&&r.classList.add('right')}}
 async function playVoice(){const L=lines(S.res.voice);if(tts){try{tts.onLine&&tts.onLine(({id})=>{document.querySelectorAll('#vlines p').forEach(p=>p.style.background='rgba(255,255,255,.05)');const e=$(id);e&&(e.style.background='rgba(63,209,168,.25)')});await tts.speak(L.map((t,i)=>({text:t,id:'vl'+i})));return}catch(e){}}speakLines(L)}
 function dl(cv,name){cv.toBlob(b=>saveFile(name,b),'image/png')}
-async function dlAll(){const cvs=[...document.querySelectorAll('#slGrid canvas')];for(let i=0;i<cvs.length;i++){const b=await new Promise(r=>cvs[i].toBlob(r,'image/png'));await saveFile(`nabda-slide-${i+1}.png`,b)}}
+async function dlAll(){if(!S.approved.slides){toast('اعتمد الشرائح أولًا، ثم حمّلها');return}const cvs=[...document.querySelectorAll('#slGrid canvas')];for(let i=0;i<cvs.length;i++){const b=await new Promise(r=>cvs[i].toBlob(r,'image/png'));await saveFile(`nabda-slide-${i+1}.png`,b)}}
 function setEd(v){const e=$('pkgEdit');e.value=v;e.dataset.base=v}
 function saveEd(){const e=$('pkgEdit');if(e.dataset.k&&e.dataset.k!=='cmp'&&e.value!==(e.dataset.base??''))setRes(e.dataset.k,e.value)}
 function badge(){const b=document.getElementById('aiBadge');if(!b)return;const a=S.approved&&S.approved[S.cur];b.textContent=a?'● أُنتج بمساعدة الذكاء الاصطناعي · راجعه: '+a:'● مسودة مولّدة بالذكاء الاصطناعي · بانتظار المراجعة'}
 function setRes(id,v){if(id==='cmp'||v===undefined)return;if((S.res[id]||'')!==v){S.res[id]=v;if(S.approved[id]){const prev=S.approved[id];delete S.approved[id];(S.log=S.log||[]).push({k:id,who:prev,at:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}),voided:true});renderLog&&renderLog()}}}
-document.addEventListener('DOMContentLoaded',()=>{const ed=document.getElementById('pkgEdit');if(ed)ed.addEventListener('input',()=>{const id=S.cur;if(!id||id==='cmp')return;const had=!!S.approved[id];setRes(id,ed.value);ed.dataset.base=ed.value;if(had){$('apprState').textContent='عُدّل المحتوى · يحتاج اعتمادًا جديدًا';renderTabs()}badge()})});
-function applyEdit(){if(S.cur==='cmp')return;setRes(S.cur,$('pkgEdit').value);if(S.cur==='quiz'&&S.warn){const q=quizIssues(S.res.quiz),old=(S.warn.quiz||[]).filter(x=>!/^السؤال \d+:/.test(x)),n=[...old,...q];if(n.length)S.warn.quiz=n;else delete S.warn.quiz;renderWarn()}$('pkgEdit').dataset.base=$('pkgEdit').value;$('apprState').textContent='';renderTabs();renderStage();badge()}
+document.addEventListener('DOMContentLoaded',()=>{const ed=document.getElementById('pkgEdit');if(ed)ed.addEventListener('input',()=>{const id=S.cur;if(!id||id==='cmp')return;const had=!!S.approved[id];setRes(id,ed.value);ed.dataset.base=ed.value;if(had){$('apprState').textContent='عُدّل المحتوى · يحتاج اعتمادًا جديدًا';renderTabs()}else if(S.chkd&&S.res[id]!==S.chkd[id])$('apprState').textContent='عُدّل · يُعاد الفحص قبل الاعتماد';badge()})});
+function applyEdit(silent){if(S.cur==='cmp')return;setRes(S.cur,$('pkgEdit').value);if(silent!==true&&S.res[S.cur]!==(S.chkd||{})[S.cur])recheck(S.cur);$('pkgEdit').dataset.base=$('pkgEdit').value;$('apprState').textContent='';renderTabs();renderStage();badge()}
 function renderLog(){const L=S.log||[];$('logBox').innerHTML=L.length?L.slice().reverse().map(e=>{const n=esc(TABS.find(t=>t.id===e.k).n);return e.voided?`<div class="fact" style="opacity:.85;border-color:#8a4a4a"><span class="n" style="background:#8a4a4a;color:#fff">✕</span><span>${n} · <b>اعتماد ملغى بسبب تعديل المحتوى</b> (كان باسم ${esc(e.who)}) · ${e.at}</span></div>`:`<div class="fact"><span class="n">✓</span><span>${n} · اعتمده <b>${esc(e.who)}</b>${e.overrode?' · رغم تنبيه المدقّق':''} · ${e.at}</span></div>`}).join(''):'<span class="note">لم يُعتمد شيء بعد</span>'}
-function approve(){if(S.cur==='cmp'){toast('هذه مقارنة للعرض فقط');return}if(!$('pkgEdit').value.trim()){toast('لا يمكن اعتماد مخرج فارغ. أعد توليده أولًا');return}
+async function approve(){if(S.cur==='cmp'){toast('هذه مقارنة للعرض فقط');return}if(!$('pkgEdit').value.trim()){toast('لا يمكن اعتماد مخرج فارغ. أعد توليده أولًا');return}
+ if((S.checking||{})[S.cur]){toast('المدقّق يعيد الفحص الآن، لحظة');return}
+ {const id0=S.cur;setRes(id0,$('pkgEdit').value);if(S.res[id0]!==(S.chkd||{})[id0]){$('apprState').textContent='يعيد الفحص بعد التعديل…';await recheck(id0);if(S.cur!==id0)return;$('apprState').textContent=''}}
  const w=(S.warn||{})[S.cur];S.ack=S.ack||{};if(w&&w.length&&!S.ack[S.cur]){S.ack[S.cur]=true;renderWarn();$('apprBtn').textContent='اعتمد رغم التنبيه';toast('المدقّق نبّه على هذه الصيغة. راجعها، ثم اضغط مرة ثانية للتأكيد');return}
- applyEdit();const who=($('approver').value||'محرر الفريق').trim();const overrode=!!(w&&w.length);S.approved[S.cur]=who;(S.log=S.log||[]).push({k:S.cur,who,overrode,at:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});renderLog();$('apprState').textContent='معتمد ✓';$('apprBtn').textContent='✓ اعتماد';renderWarn();renderTabs();badge();const n=APPR.find(t=>!S.approved[t.id]);if(n)setTimeout(()=>openTab(n.id),450);else toast('الحملة كلها معتمدة ✓')}
+ applyEdit(true);const who=($('approver').value||'محرر الفريق').trim();const overrode=!!(w&&w.length);S.approved[S.cur]=who;(S.log=S.log||[]).push({k:S.cur,who,overrode,at:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});renderLog();$('apprState').textContent='معتمد ✓';$('apprBtn').textContent='✓ اعتماد';renderWarn();renderTabs();badge();const n=APPR.find(t=>!S.approved[t.id]);if(n)setTimeout(()=>openTab(n.id),450);else toast('الحملة كلها معتمدة ✓')}
 async function redo(how){if(S.cur==='cmp')return;if(!hasAI()){toast('إعادة التوليد تحتاج اتصالًا بالذكاء الاصطناعي');return}
  const id=S.cur,a=AGENTS.find(x=>x.id===id),base=$('pkgEdit').value;$('apprState').textContent='يعيد الكتابة…';
- try{const r=await ai(ctx($('src').value)+'\n\nالمهمة: '+a.ask+'\nالنسخة الحالية:\n'+base+'\nأعد كتابتها لتكون '+how+' بنفس الصيغة.',{modelTier:'default',onText:({text:t})=>{if(S.cur===id)setEd(t)}});
-  setRes(id,r.text.trim());renderTabs();summary();
-  if(S.cur===id){setEd(S.res[id]);$('apprState').textContent='نسخة جديدة · تحتاج مراجعة';renderStage();badge()}else toast('اكتملت إعادة كتابة «'+TABS.find(t=>t.id===id).n+'» وتحتاج مراجعة')}
- catch(e){if(S.cur===id)$('apprState').textContent='تعذّر، حاول مرة أخرى'}}
+ const over=/فصحى/.test(how)?'\nطلب المحرر الآن يتقدم على قاعدة اللهجة أعلاه: اكتب هذه الصيغة بالفصحى المبسّطة.':'\nطلب المحرر الآن يتقدم على أي قاعدة لهجة أعلاه.';
+ const keep=()=>{if(S.cur===id){setEd(base);$('apprState').textContent='تعذّر التعديل · النسخة السابقة محفوظة'}toast('لم يتم التعديل، والنسخة السابقة كما هي')};
+ try{const r=await ai(ctx($('src').value)+'\n\nالمهمة: '+a.ask+'\nالنسخة الحالية:\n'+base+'\nأعد كتابتها لتكون '+how+' بنفس الصيغة.'+over+' أخرج النص المعدّل فقط.',{modelTier:'default',onText:({text:t})=>{if(S.cur===id)$('pkgEdit').value=t}});
+  const out=cleanOut(normAr(r.text.trim()));if(isRefusal(out,base))return keep();
+  setRes(id,out);renderTabs();summary();
+  if(S.cur===id){setEd(S.res[id]);$('apprState').textContent='نسخة جديدة · تحتاج مراجعة';renderStage();badge()}else toast('اكتملت إعادة كتابة «'+TABS.find(t=>t.id===id).n+'» وتحتاج مراجعة');recheck(id)}
+ catch(e){keep()}}
 
 /* ---------- calendar ---------- */
 function toCal(){saveEd();const weeks=S.mode==='scheduled'?(+$('weeks').value||5):1;const start=new Date($('startDate').value||Date.now());
  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];const slot=[['🎬 ريل','video'],['🖼 كاروسيل','slides'],['❓ كويز','quiz'],['✍ '+((S.platforms||[]).filter(p=>POST_SPEC[p]).join(' + ')||'منشورات'),'posts'],['🎙 مقطع صوتي','voice']];
  const titles=(S.plan?.parts||[]).map(p=>p.title),def=['مفهوم التناظر اللفظي','الجزء والكل والفئة','الضد والترادف والدرجة','السبب والنتيجة والوظيفة','اختبار تجريبي ومراجعة'];
  let h='<div class="h">الأسبوع</div>'+days.map(d=>`<div class="h">${d}</div>`).join('');
- for(let w=0;w<weeks;w++){h+=`<div class="wk">${w+1}. ${esc(titles[w]||(isSampleSrc()?def[w]:'')||'الجزء '+(w+1))}</div>`;slot.forEach(([n,k])=>{h+=w===0?`<div class="item"><b>${n}</b><br><span class="note">${!(S.res[k]||'').trim()?'تعذّر التوليد':S.approved[k]?'معتمد ✓ · '+esc(S.approved[k]):'بانتظار الاعتماد'}</span></div>`:`<div class="later">${n}<br><span class="note">لم يُولَّد بعد</span></div>`})}
+ for(let w=0;w<weeks;w++){h+=`<div class="wk">${w+1}. ${esc(titles[w]||(isSampleSrc()?def[w]:'')||'الجزء '+(w+1))}</div>`;slot.forEach(([n,k])=>{h+=w===0?`<div class="item"><b>${n}</b><br><span class="note">${!(S.res[k]||'').trim()?'تعذّر التوليد':S.approved[k]?(S.scheduled?'مجدول ✓ · ':'معتمد ✓ · ')+esc(S.approved[k]):'مسودة · معلّقة حتى الاعتماد'}</span></div>`:`<div class="later">${n}<br><span class="note">لم يُولَّد بعد</span></div>`})}
  $('cal').innerHTML=h;$('calLead').textContent=S.mode==='scheduled'?`${weeks} أسابيع تبدأ ${start.toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})}. خطة نشر مقترحة؛ تم تجهيز الأسبوع الأول، والأسابيع التالية لم تُولَّد بعد.`:'حملة واحدة موزّعة على أسبوع.';
- $('kTime').textContent=S.elapsed?S.elapsed.toFixed(0)+' ثانية':'—';$('kItems').textContent=APPR.length;$('kAppr').textContent=Object.keys(S.approved).length+' / '+APPR.length;show('cal')}
+ $('kTime').textContent=S.elapsed?S.elapsed.toFixed(0)+' ثانية':'—';$('kItems').textContent=APPR.length;$('kAppr').textContent=Object.keys(S.approved).length+' / '+APPR.length;{const n=Object.keys(S.approved).length;$('schedBtn').textContent=n?'جدولة المعتمد فقط ('+n+')':'جدولة النشر (بعد الاعتماد)';$('schedBtn').style.opacity=n?'':'.55'}show('cal')}
+function schedule(){const n=Object.keys(S.approved).length;if(!n){toast('لا يمكن الجدولة قبل الاعتماد. اعتمد صيغة واحدة على الأقل');return}const p=APPR.length-n;S.scheduled=true;toCal();toast(p?`جُدولت ${n} صيغ معتمدة فقط، و${p} مسودات معلّقة حتى الاعتماد. النشر الفعلي تجريبي.`:'جُدولت الحملة المعتمدة. النشر الفعلي تجريبي في هذه النسخة.')}
 
 /* ---------- Swarm Rebuild intro ---------- */
 const CUR=[{n:'وكيل الفيديو',c:'#3FD1A8'},{n:'وكيل الصور',c:'#D4B06A'},{n:'وكيل المنشورات',c:'#7FB7FF'},{n:'وكيل الكويز',c:'#F28FB1'},{n:'وكيل الصوت',c:'#B79CFF'}];

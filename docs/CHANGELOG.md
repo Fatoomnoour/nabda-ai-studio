@@ -1,9 +1,22 @@
 # NABDA AI — Change Log
 
+## Unreleased — Reviewer notes from Dec 18, round 2 (2026-12-18)
+
+Requested by the Project Lead (Fatma), same branch `fix/reviewer-notes-dec18`. Studio only (`public/studio/index.html`). Not merged or deployed.
+
+- **Nothing leaves before approval:** video export and slide PNG downloads are blocked until that format is approved. «جدولة النشر» refuses when nothing is approved; with some approved it schedules only those and shows the rest in the calendar as «مسودة · معلّقة حتى الاعتماد».
+- **Checker re-runs after every edit:** «تحديث المعاينة», «لهجة أخف/بالفصحى» and any typed change trigger a re-check of that format; «اعتماد» waits for the re-check of changed text and shows its warnings on the approval screen (second press to override, logged).
+- **Checker on three levels:** added, changed (including tense, e.g. «انطلق» for something that has not started) and omitted facts. Fact extraction now keeps price, dates, times, deadlines, place, ordering and conditions/exceptions and marks them 🔒 key. New optional field «معلومات لازم تظهر في كل صيغة». Without the model, a local check flags missing key numbers, missing must-keep lines, numbers not in the source and claims such as «مجاني» or «كل المملكة» that are not in the source. CTAs, creative wording and quiz wrong options are not counted as additions; a "not in the source" note whose quoted phrase is in the source is dropped (e.g. «الوحدة الأولى»).
+- **Rewrite buttons:** an explicit fusha request now overrides the dialect rule; if the model refuses or returns an empty/very short text, the previous version stays and a separate alert is shown (the refusal never replaces the content).
+- **No leaked system text:** the "this is a demo" sentence is added only when the source itself says it is a demo («اختبار تجريبي» in a lesson no longer triggers it); labels such as «عنوان جذاب:» / «وصف:» are stripped; YouTube Shorts spec no longer asks for labels.
+- **Dialect:** Hijazi hidden for now (lighter everyday dialect remains the default).
+- **Designs:** the Nabda logo and «نبضة · حملة» are removed from client slides and reels; an optional client name is shown instead. Slide text now shrinks/moves up to stay clear of «اسحب». The reel note says up front that export has no audio.
+- **Small fixes:** stale «نجحت كل الصيغ» cleared when a new campaign starts; minimum source length stated; dashboard credit labelled as demo data; English visitors see a one-line note that the studio is Arabic for now.
+- **Verification (local):** `typecheck` PASS · `lint` PASS · `build` PASS · `test:contracts` 23/23 PASS · Node sandbox tests of the new studio logic (38 checks) all pass. **Not yet tested against the live model.**
+
 ## Unreleased — Reviewer notes from Dec 18 (2026-12-18)
 
-Requested by the Project Lead (Fatma), branch `fix/reviewer-notes-dec18`. Not pushed or deployed (waiting for her approval).
-
+Requested by the Project Lead (Fatma), branch `fix/reviewer-notes-dec18`. Pushed to the branch (Vercel preview built); not merged or deployed.
 - **Dialect by default (`public/studio/index.html`):** every generation prompt now carries concrete guidance for the chosen dialect (Saudi white, Najdi, Hijazi) with everyday words and MSA patterns to avoid, at the lighter everyday level by default. LinkedIn stays MSA; numbers, names and terms stay verbatim. The checker now flags "فصحى بدل اللهجة".
 - **Checker warning before approval:** checker notes, out-of-source numbers and quiz structure issues are kept per format and shown in a warning box above «اعتماد». Approving a warned format needs a second press («اعتمد رغم التنبيه»), and the log records "رغم تنبيه المدقّق". If the checker fails, the box says so.
 - **Quiz:** the prompt asks for four distinct options with exactly one correct answer; duplicate options are merged on display and flagged; the numbers check and the checker only judge the question and the correct answer, not the deliberately wrong options.
