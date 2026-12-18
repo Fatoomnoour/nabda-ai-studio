@@ -84,15 +84,26 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   { id: "storyboard", title: "لوحة القصة", caption: "مشاهد عمودية ثابتة لمراجعة الفكرة." },
 ];
 
+export type LiveFormat = { id: string; title: string; text: string };
+
+/** Formats that already work in the live studio (/studio) today. */
+export const LIVE_FORMATS: LiveFormat[] = [
+  { id: "post", title: "منشورات المنصات", text: "منشور لكل منصة تختارها: X وإنستغرام ولينكدإن وغيرها." },
+  { id: "carousel", title: "شرائح كاروسيل", text: "خمس شرائح جاهزة، تنزّلها صورًا PNG." },
+  { id: "video", title: "سكريبت ريل", text: "سبع لقطات قصيرة مع معاينة لوحة القصة." },
+  { id: "audio", title: "سكريبت صوتي", text: "نص قصير جاهز للتسجيل، مع استماع تجريبي." },
+  { id: "quiz", title: "كويز تفاعلي", text: "ثلاثة أسئلة مبنية على المصدر فقط." },
+];
+
 export type VisionStatus = "ضمن الرؤية" | "قريبًا";
 
 export type VisionFormat = { id: string; title: string; text: string; status: VisionStatus };
 
 export const VISION_FORMATS: VisionFormat[] = [
-  { id: "video", title: "فيديو عمودي قصير", text: "من لوحة القصة إلى فيديو بصوت سعودي.", status: "ضمن الرؤية" },
-  { id: "post", title: "منشور نصي", text: "صياغة مختصرة تناسب طبيعة كل منصة.", status: "ضمن الرؤية" },
-  { id: "carousel", title: "سلسلة شرائح", text: "تقسيم الفكرة إلى شرائح متتابعة.", status: "ضمن الرؤية" },
-  { id: "audio", title: "سكريبت صوتي", text: "نص جاهز للتسجيل الصوتي أو البودكاست.", status: "ضمن الرؤية" },
+  { id: "video", title: "فيديو عمودي جاهز", text: "من لوحة القصة إلى ملف فيديو بصوت سعودي.", status: "ضمن الرؤية" },
+  { id: "publish", title: "النشر المباشر", text: "نشر الصيغ المعتمدة على المنصات من نبضة.", status: "ضمن الرؤية" },
+  { id: "sync", title: "تنبيه عند تغيّر المصدر", text: "تنبيه الصيغ المرتبطة إذا تغيّر الخبر الأصلي.", status: "ضمن الرؤية" },
+  { id: "voice", title: "نبرة الجهة", text: "تتعلّم نبضة أسلوب جهتك ومفرداتها.", status: "ضمن الرؤية" },
   { id: "brief", title: "ملخص إخباري", text: "نسخة موجزة للنشرات والقنوات.", status: "ضمن الرؤية" },
 ];
 
@@ -112,7 +123,7 @@ export const CONVERSION = {
 export const FAQ_ITEMS = [
   {
     q: "وش الميزات المتاحة في التجربة الحين؟",
-    a: "إدخال المصدر، وعيّنة تطوير مرتبطة بالمصدر، وتحرير السكريبت بأجزائه الثلاثة مع حفظ النسخ، والاعتماد المحلي، ولوحة قصة عمودية ثابتة.",
+    a: "في الاستوديو الحي: تلصق خبرًا أو نصًا، وتطلع لك خمس صيغ (منشورات، وشرائح كاروسيل، وسكريبت ريل، وسكريبت صوتي، وكويز)، مع حقائق مربوطة بالمصدر، ومدقّق ينبّهك قبل الاعتماد، واعتماد بشري يُحفظ في متصفحك.",
   },
   {
     q: "وين تنحفظ بياناتي؟",

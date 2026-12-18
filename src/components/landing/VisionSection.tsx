@@ -1,10 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { CalendarClock, Clapperboard, FileText, GalleryHorizontal, Mic, Newspaper } from "lucide-react";
+import { BellRing, CalendarClock, Clapperboard, FileText, GalleryHorizontal, HelpCircle, Mic, Newspaper, Send, Sparkles } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { LANDING_EN } from "@/lib/i18n/translations";
-import { NOT_OPERATIONAL, VISION_FORMATS } from "./content";
+import { LIVE_FORMATS, NOT_OPERATIONAL, VISION_FORMATS } from "./content";
 
 const ICONS: Record<string, typeof FileText> = {
   video: Clapperboard,
@@ -12,6 +12,10 @@ const ICONS: Record<string, typeof FileText> = {
   carousel: GalleryHorizontal,
   audio: Mic,
   brief: Newspaper,
+  quiz: HelpCircle,
+  publish: Send,
+  sync: BellRing,
+  voice: Sparkles,
 };
 
 const WEEK_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
@@ -24,6 +28,7 @@ export function VisionSection() {
   const formats = isEn
     ? en.formats.map((f) => ({ ...f, status: en.statusLabel }))
     : VISION_FORMATS;
+  const live = isEn ? en.liveFormats : LIVE_FORMATS;
   const week = isEn ? en.week : WEEK_AR;
   const notOperational = isEn ? en.notOperational : NOT_OPERATIONAL;
 
@@ -38,14 +43,35 @@ export function VisionSection() {
           <p className="lp-lead">
             {isEn
               ? en.lead
-              : "وين رايحين بنبضة. كل ما في هذا القسم ضمن الرؤية، وغير مفعّل في التجربة الحالية."}
+              : "اللي شغال في الاستوديو الحي الحين، ووين رايحين بنبضة بعده."}
           </p>
         </header>
 
         <div className="lp-vision__map">
           <div className="lp-vision__source" data-reveal>
+            <strong>{isEn ? en.liveTitle : "متاح الحين في الاستوديو الحي"}</strong>
+          </div>
+          <ul className="lp-formats" data-stagger aria-label={isEn ? en.liveTitle : "الصيغ المتاحة الحين"}>
+            {live.map((f, i) => {
+              const Icon = ICONS[f.id] ?? FileText;
+              return (
+                <li key={f.id} style={{ "--i": i } as CSSProperties}>
+                  <Icon aria-hidden="true" />
+                  <div>
+                    <h3>{f.title}</h3>
+                    <p>{f.text}</p>
+                  </div>
+                  <span className="lp-badge lp-badge--available">{isEn ? en.liveLabel : "متاح"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="lp-vision__map">
+          <div className="lp-vision__source" data-reveal>
             <span className="lp-vision__pulse" aria-hidden="true" />
-            <strong>{isEn ? en.sourceTitle : "خبر واحد"}</strong>
+            <strong>{isEn ? en.visionTitle : "التالي ضمن الرؤية"}</strong>
             <span>{isEn ? en.sourceSubtitle : "مصدر معتمد بعد مراجعتك"}</span>
           </div>
           <ul className="lp-formats" data-stagger aria-label={isEn ? en.formatsAria : "صيغ المحتوى المستقبلية"}>

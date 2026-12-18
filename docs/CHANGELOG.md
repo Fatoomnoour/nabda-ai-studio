@@ -1,5 +1,16 @@
 # NABDA AI — Change Log
 
+## Unreleased — Reviewer notes from Dec 18 (2026-12-18)
+
+Requested by the Project Lead (Fatma), branch `fix/reviewer-notes-dec18`. Not pushed or deployed (waiting for her approval).
+
+- **Dialect by default (`public/studio/index.html`):** every generation prompt now carries concrete guidance for the chosen dialect (Saudi white, Najdi, Hijazi) with everyday words and MSA patterns to avoid, at the lighter everyday level by default. LinkedIn stays MSA; numbers, names and terms stay verbatim. The checker now flags "فصحى بدل اللهجة".
+- **Checker warning before approval:** checker notes, out-of-source numbers and quiz structure issues are kept per format and shown in a warning box above «اعتماد». Approving a warned format needs a second press («اعتمد رغم التنبيه»), and the log records "رغم تنبيه المدقّق". If the checker fails, the box says so.
+- **Quiz:** the prompt asks for four distinct options with exactly one correct answer; duplicate options are merged on display and flagged; the numbers check and the checker only judge the question and the correct answer, not the deliberately wrong options.
+- **Comparison tab hidden:** `SHOW_CMP=false` hides «نبضة مقابل أداة عامة» and skips its extra model call (code kept).
+- **Landing (`VisionSection.tsx`, `content.ts`, `translations.ts`):** posts, carousel, reel script, voice script and quiz are listed as available in the live studio; the vision list now holds only features that are not live (finished video, direct publishing, source-change alerts, organisation voice, news brief). FAQ answer on current features updated (AR/EN).
+- **Verification (local):** `typecheck` PASS · `lint` PASS · `build` PASS · `test:contracts` 23/23 PASS · studio logic exercised in a Node sandbox (quiz duplicate/two-correct flagged, wrong-option numbers not flagged, warned format needs two presses, clean format one press, comparison tab gone). **Not yet tested against the live model**: dialect quality must be checked on the deployed preview.
+
 ## Unreleased — Claude fallback + visible trial usage meter (2026-11-27)
 
 Requested by the Project Lead (Fatma), branch `feat/claude-fallback-usage-meter`. Not committed or pushed yet (waiting for approval).

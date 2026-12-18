@@ -217,16 +217,26 @@ export const LANDING_EN = {
   vision: {
     eyebrow: "Vision",
     title: "From one story… to a complete campaign",
-    lead: "Where NABDA is headed next. Everything in this section is part of our roadmap and not active in the current demo.",
+    lead: "What works in the live studio today, and where NABDA is headed next.",
+    liveTitle: "Available now in the live studio",
+    liveLabel: "Live",
+    liveFormats: [
+      { id: "post", title: "Platform posts", text: "One post per platform you pick: X, Instagram, LinkedIn and more." },
+      { id: "carousel", title: "Carousel slides", text: "Five ready slides you can download as PNG images." },
+      { id: "video", title: "Reel script", text: "Seven short shots with a storyboard preview." },
+      { id: "audio", title: "Voice script", text: "A short script ready to record, with a test playback." },
+      { id: "quiz", title: "Interactive quiz", text: "Three questions built only from the source." },
+    ],
+    visionTitle: "Next on the roadmap",
     sourceTitle: "One Story",
     sourceSubtitle: "Approved source after your review",
     formatsAria: "Planned content formats",
     statusLabel: "On Roadmap",
     formats: [
-      { id: "video", title: "Short Vertical Video", text: "From storyboard to finished video with Saudi voiceover." },
-      { id: "post", title: "Social Post", text: "Concise copy tailored to each platform's style." },
-      { id: "carousel", title: "Slide Carousel", text: "Break the core idea into sequential visual slides." },
-      { id: "audio", title: "Audio Script", text: "Ready-to-record narration for voice notes or podcasts." },
+      { id: "video", title: "Finished vertical video", text: "From storyboard to a video file with Saudi voiceover." },
+      { id: "publish", title: "Direct publishing", text: "Publish approved formats to platforms from NABDA." },
+      { id: "sync", title: "Source-change alerts", text: "Flag linked formats when the original story changes." },
+      { id: "voice", title: "Organisation voice", text: "NABDA learns your organisation's tone and terms." },
       { id: "brief", title: "News Brief", text: "A crisp summary for newsletters and broadcast channels." },
     ],
     campaignTitle: "Scheduled Campaigns",
@@ -254,7 +264,7 @@ export const LANDING_EN = {
     items: [
       {
         q: "What features work in the demo right now?",
-        a: "Source input, a source-grounded dev sample, 3-part script editing with immutable revisions, local browser approval, and a static vertical storyboard.",
+        a: "In the live studio: paste a story or text and get five formats (posts, carousel slides, a reel script, a voice script and a quiz), with facts linked to the source, a checker that warns you before approval, and human approval saved in your browser.",
       },
       {
         q: "Where is my data stored?",
