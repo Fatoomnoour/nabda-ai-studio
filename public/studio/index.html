@@ -328,8 +328,9 @@ async function runAgent(a,text){setSt(a.id,'run','يكتب…');
  catch(e){if(isSampleSrc()){S.res[a.id]=DEMO[a.id];$('out-'+a.id).textContent=DEMO[a.id];setSt(a.id,'err','نسخة محفوظة')}else{S.res[a.id]='';$('out-'+a.id).textContent='تعذّر توليد هذه الصيغة الآن (ضغط على الخادم). أعد تشغيل الحملة بعد لحظات.';setSt(a.id,'err','تعذّر')}}}
 function normAr(t){return String(t).replace(/ک/g,'ك').replace(/[یي]/g,'ي').replace(/ھ/g,'ه').replace(/ۃ/g,'ة')}
 function digits(t){return String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
+function nums(t){return (digits(t).replace(/[٫]/g,'.').replace(/(\d)[,٬،](?=\d{3}(?!\d))/g,'$1').match(/\d+(?:\.\d+)?/g)||[]).map(n=>String(Number(n)))}
 function quizCore(t){return parseQuiz(t).map(q=>[q.q,...q.opts.filter(o=>o.c).map(o=>o.t)].join('\n')).join('\n')}
-function numCheck(src){const known=new Set((digits(src).match(/\d+/g)||[]));const bad=[];S.numWarn={};AGENTS.forEach(a=>{let t=S.res[a.id];if(!t)return;if(a.id==='quiz')t=quizCore(t);const odd=[...new Set((digits(t).match(/\d+/g)||[]).filter(n=>!known.has(n)))];if(odd.length){bad.push(a.name.replace('وكيل ','')+': '+odd.join('، '));S.numWarn[a.id]='أرقام لم ترد في المصدر: '+odd.join('، ')}});return bad.length?'\n⚠ أرقام لم ترد في المصدر (راجعها قبل الاعتماد) — '+bad.join(' · '):''}
+function numCheck(src){const known=new Set(nums(src));const bad=[];S.numWarn={};AGENTS.forEach(a=>{let t=S.res[a.id];if(!t)return;if(a.id==='quiz')t=quizCore(t);const odd=[...new Set(nums(t).filter(n=>!known.has(n)))];if(odd.length){bad.push(a.name.replace('وكيل ','')+': '+odd.join('، '));S.numWarn[a.id]='أرقام لم ترد في المصدر: '+odd.join('، ')}});return bad.length?'\n⚠ أرقام لم ترد في المصدر (راجعها قبل الاعتماد) — '+bad.join(' · '):''}
 function okIds(){return AGENTS.filter(a=>(S.res[a.id]||'').trim()).map(a=>a.id)}
 function summary(){const ok=okIds().length,n=AGENTS.length,bad=AGENTS.filter(a=>!(S.res[a.id]||'').trim());const el=$('okSummary');
  S.ready=ok>0;$('toStudio').disabled=ok===0;$('retryFailed').style.display=bad.length?'inline-flex':'none';
@@ -352,7 +353,7 @@ function isRefusal(t,base){const x=String(t||'').trim();if(!x)return true;if(/^(
 function keyFacts(){return [...(S.must||[]).map(x=>({fact:x,q:x,must:true})),...(S.facts||[]).filter(f=>f.key).map(f=>({fact:f.fact,q:f.quote||f.fact}))]}
 function chkPrompt(text,all){const kf=keyFacts();return `أنت مدقّق حقائق ولهجة سعودي. افحص كل مخرج مقابل المصدر على ثلاثة مستويات:
 (أ) إضافة: معلومة واقعية جديدة ليست في المصدر (رقم، سعر، تاريخ، مكان، ميزة، أو ادعاء مثل «مجاني» أو «يشمل كل المملكة»). قبل أن تقول إن شيئًا غير موجود ابحث عنه في المصدر حرفيًا وبمعناه، فإن وُجد فلا تنبّه.
-(ب) تغيير: معلومة موجودة تغيّر معناها: رقم أو تاريخ أو وقت مختلف، أو زمن مختلف (مثل «انطلق» أو «بدأ» لشيء لم يبدأ بعد)، أو شرط صار أوسع أو أضيق.
+(ب) تغيير: معلومة موجودة تغيّر معناها: رقم أو تاريخ أو وقت مختلف، أو زمن مختلف (مثل «انطلق» أو «بدأ» لشيء لم يبدأ بعد)، أو شرط صار أوسع أو أضيق. اختلاف كتابة الرقم فقط ليس تغييرًا: «1500» و«1,500» و«١٥٠٠» رقم واحد، و«35.0» و«35» رقم واحد.
 (ج) حذف: سعر أو تاريخ أو وقت أو آخر موعد أو شرط أو استثناء من الحقائق الأساسية أدناه لم يظهر في المخرج (الكويز مستثنى من الحذف).
 لا تعدّ هذه إضافات: الدعوة لاتخاذ إجراء (احفظ، شارك، تابع، سجّل الآن)، والصياغة الإبداعية التي لا تحمل معلومة جديدة، والخيارات الخاطئة في الكويز (في الكويز افحص السؤال والإجابة الصحيحة فقط، ونبّه إذا تكرر خيار أو وُجدت أكثر من إجابة صحيحة).
 وافحص أيضًا: اللهجة (إذا كُتب المخرج بالفصحى والمطلوب ${S.dialect} فاكتب «فصحى بدل اللهجة»، عدا منشور لينكدإن)، والإملاء والحروف غير العربية، والكلمات الدخيلة مثل «عنوان:» أو «وصف:»${isDemoText(text)?'، وبقاء تنبيه أن المصدر مثال غير حقيقي':''}.
@@ -365,7 +366,7 @@ ${all}`}
 function falseAdd(l,src){if(/حذف|حُذف/.test(l))return false;if(!/\[إضافة\]|(?:ليس[ت]?|غير)\s+(?:موجود[ة]?|مذكور[ة]?|وارد[ة]?)\s+في\s+المصدر|لم\s+[يت]رد\s+في\s+المصدر/.test(l))return false;const q=[...l.matchAll(/«([^»]{3,})»/g)].map(m=>m[1]);if(!q.length)return false;const ns=normTxt(src);return q.every(x=>ns.includes(normTxt(x)))}
 function modelNotes(chk,ids){const L=String(chk||'').split('\n'),src=$('src').value,out={};AGENTS.filter(a=>ids.includes(a.id)).forEach(a=>{const short=a.name.replace('وكيل ','');const n=L.filter(l=>/⚠/.test(l)&&(ids.length===1||l.includes(a.name)||l.includes(short))).map(l=>l.replace(/^[\s\[]*/,'').trim()).filter(l=>!falseAdd(l,src));if(n.length)out[a.id]=n});return out}
 const CLAIMS=/مجان\S*|كل المملكة|جميع (?:المناطق|الفروع|المدن)|حصري\S*|مضمون\S*|لأول مرة|الأول من نوعه|بدون (?:شروط|رسوم)|توصيل/g;
-function numsOf(t){return (digits(t).match(/\d+/g)||[])}
+function numsOf(t){return nums(t)}
 function detNotes(id,src){const t=S.res[id]||'';if(!t.trim())return[];const out=[];const known=new Set(numsOf(src));const odd=[...new Set(numsOf(id==='quiz'?quizCore(t):t).filter(n=>!known.has(n)))];if(odd.length)out.push('أرقام لم ترد في المصدر: '+odd.join('، '));
  const ns=normTxt(src),nt=normTxt(t);[...new Set(t.match(CLAIMS)||[])].forEach(c=>{const k=normTxt(c);if(!ns.includes(k.split(' ').length>1?k:k.slice(0,4)))out.push('ادعاء لم يرد في المصدر: «'+c+'»')});
  if(id!=='quiz'){const tn=new Set(numsOf(t));keyFacts().forEach(k=>{const ds=numsOf(k.q).filter(n=>+n<1900||+n>2100);if(ds.length){if(!ds.every(d=>tn.has(d)))out.push('قد تكون حُذفت معلومة أساسية: '+k.fact)}else if(k.must){const w=normTxt(k.fact).split(' ').filter(x=>x.length>3);if(w.length&&w.filter(x=>nt.includes(x)).length<Math.ceil(w.length/2))out.push('قد تكون حُذفت معلومة إلزامية: '+k.fact)}})}
